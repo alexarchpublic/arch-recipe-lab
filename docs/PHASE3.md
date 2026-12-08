@@ -209,7 +209,17 @@ deployable for 30 days (PRD 13, cutover safety).
   fields in the "Strategy Lab" group and the form "Strategy Lab capture" (`33d0daae-18d3-41fd-b77f-51dc3acaa22b`,
   19 fields, implicit consent to process with the Marketing Information subscription, 226456374). The calls-and-texts
   consent is kept in `sl_consent_calls` only: the account's one text subscription is SMS Marketing, which is not
-  what the line asks. The two workflows are still the owner's to build in HubSpot.
+  what the line asks.
+- **HubSpot automation** (11 Nov 2026 UTC): automated emails "Strategy Lab: Email me these figures" (227113244830)
+  and "Strategy Lab: Pick a time follow-up" (227118469423), published by the owner; workflows "Strategy Lab: email
+  me these figures" (1923081044, on a Strategy Lab form submission with `sl_capture_kind` = email_me_this) and
+  "Strategy Lab: pick a time follow-up" (1923107189, one day after `booking_started`, sent only if still not
+  booked), both on; dynamic lists "Strategy Lab alerts: Stocks / ETFs / Crypto" (1043 to 1045) for the manual send
+  when a strategy publishes. Tested with a staff address on the live site: the figures email was sent and
+  delivered; the booking step enrolled the contact in the follow-up.
+- **Live** (11 Nov 2026 UTC): PR #8 merged as `a93796a`. On the Vercel address, pages carry noindex unless the
+  request has `X-Arch-Proxy`; a capture through the live site reached HubSpot and `store.leads` with status `ok`;
+  page parity clean on 64 pages; R8 passes.
 - **Phone number and an instant scheduler** (8 Dec 2026, asked for by sales): the booking step requires a phone
   number and sends it as `phone`. The scheduler opens the moment the form is valid; the capture goes to HubSpot
   behind it and is tried again on a failure, and `booking_completed` carries the same details, so a booking is
