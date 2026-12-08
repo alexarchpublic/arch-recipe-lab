@@ -2,8 +2,10 @@
 // Book a demo, in place (S1, S2, S11, S14). Step one asks who the visitor is
 // and their account size once, prefilled from what they already entered, and
 // sends it to HubSpot with the strategy in view and the strategies viewed.
-// Step two is the HubSpot scheduler, prefilled. Step three confirms, lists
-// what they looked at and offers a calendar hold.
+// Step two is the HubSpot scheduler, prefilled; it opens the moment the form
+// is valid, and the details go to HubSpot behind it. Step three confirms,
+// lists what they looked at and offers a calendar hold.
+import { preconnect } from "react-dom";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { track } from "@/lib/analytics";
 import { ACCOUNT_SIZE_RANGES, rangeFor } from "@/lib/strategies";
@@ -11,7 +13,8 @@ import { readVisitor, writeVisitor } from "@/lib/visitor";
 import type { BookingContent, ActionsContent } from "@/lib/content";
 import { inFrame } from "@/lib/frame";
 import { publicPageUrl } from "@/lib/hubspot";
-import { sendLead, type LeadSettings } from "./api";
+import { cleanPhone } from "@/lib/phone";
+import { sendLead, sendLeadInBackground, validEmail, type LeadSettings } from "./api";
 import { Button, Check, Field, Input, Notice, Select } from "./ui";
 
 export interface BookingSettings {
@@ -170,12 +173,14 @@ export function BookingFlow({ strategy, source, inline = false }: { strategy?: s
   const [first, setFirst] = useState("");
   const [last, setLast] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [range, setRange] = useState("");
   const [exchange, setExchange] = useState("");
   const [consentCalls, setConsentCalls] = useState(false);
   const [website, setWebsite] = useState("");
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
+  // The booking_started send, so booking_completed always lands after it.
+  const started = useRef<Promise<void>>(Promise.resolve());
   const [meeting, setMeeting] = useState<MeetingPayload | null>(null);
   const [viewed, setViewed] = useState<string[]>([]);
 
@@ -186,6 +191,23 @@ export function BookingFlow({ strategy, source, inline = false }: { strategy?: s
     setViewed(v.viewed.slice(0, 5));
   }, []);
 
+  // Reach the scheduler's hosts while the form is being filled in, so the
+  // calendar is quick to appear once it is asked for.
+  useEffect(() => {
+    try {
+      preconnect(new URL(booking.meetingUrl).origin);
+      preconnect(new URL(MEETINGS_LOADER).origin);
+    } catch {
+      // A meeting link that is not an address: nothing to warm up.
+    }
+  }, [booking.meetingUrl]);
+
+  // What both booking captures carry, so each one is complete on its own.
+  const details = useMemo(
+    () => ({ email, firstName: first, lastName: last, phone, accountSizeRange: range, exchange, strategyInView: strategy, consentCalls }),
+    [email, first, last, phone, range, exchange, strategy, consentCalls],
+  );
+
   useEffect(() => {
     if (step !== "schedule") return;
     const onMessage = (e: MessageEvent) => {
@@ -195,30 +217,21 @@ export function BookingFlow({ strategy, source, inline = false }: { strategy?: s
       setMeeting(m);
       setStep("done");
       track("booking_completed", { strategy: strategy ?? null, source });
-      void sendLead({ kind: "booking_completed", email, firstName: first, lastName: last, strategyInView: strategy, meetingStart: m.start }, lead);
+      void started.current.then(() => sendLead({ kind: "booking_completed", ...details, meetingStart: m.start }, lead));
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [step, email, first, last, strategy, source, lead]);
+  }, [step, details, strategy, source, lead]);
 
-  const submit = async () => {
+  const submit = () => {
     setError("");
     if (!first.trim() || !email.trim()) return setError("Enter your name and email.");
+    if (!validEmail(email)) return setError("Enter a valid email address.");
+    if (!cleanPhone(phone)) return setError("Enter a phone number we can reach you on.");
     if (!range) return setError("Choose the account size you have in mind.");
-    setBusy(true);
-    const r = await sendLead({
-      kind: "booking_started",
-      email,
-      firstName: first,
-      lastName: last,
-      accountSizeRange: range,
-      exchange,
-      strategyInView: strategy,
-      consentCalls,
-      website,
-    }, lead);
-    setBusy(false);
-    if (!r.ok) return setError(r.error ?? "Something went wrong. Please try again.");
+    // The scheduler opens at once. The details go to HubSpot behind it: a
+    // visitor should never wait on, or be stopped by, our own record keeping.
+    started.current = sendLeadInBackground({ kind: "booking_started", ...details, website }, lead);
     writeVisitor({ identified: true });
     track("booking_form_submitted", { strategy: strategy ?? null, source, account_size_range: range });
     setStep("schedule");
@@ -283,7 +296,7 @@ export function BookingFlow({ strategy, source, inline = false }: { strategy?: s
       className={`space-y-3 ${inline ? "" : ""}`}
       onSubmit={(e) => {
         e.preventDefault();
-        void submit();
+        submit();
       }}
     >
       {strategy && names[strategy] && (
@@ -297,9 +310,14 @@ export function BookingFlow({ strategy, source, inline = false }: { strategy?: s
           <Input name="lastname" autoComplete="family-name" value={last} onChange={(e) => setLast(e.target.value)} />
         </Field>
       </div>
-      <Field label="Email">
-        <Input name="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-      </Field>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field label="Email">
+          <Input name="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+        </Field>
+        <Field label="Phone number">
+          <Input name="phone" type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} required />
+        </Field>
+      </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Account size you have in mind">
           <Select name="account_size_range" value={range} onChange={(e) => setRange(e.target.value)} required>
@@ -335,8 +353,8 @@ export function BookingFlow({ strategy, source, inline = false }: { strategy?: s
         </a>
       </p>
       {error && <p className="text-sm font-semibold text-loss" role="alert">{error}</p>}
-      <Button type="submit" disabled={busy} className="w-full sm:w-auto">
-        {busy ? "Saving…" : "Choose a time"}
+      <Button type="submit" className="w-full sm:w-auto">
+        Choose a time
       </Button>
     </form>
   );

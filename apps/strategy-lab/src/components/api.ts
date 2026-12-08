@@ -4,6 +4,7 @@
 // the visitor did here and sends them straight to HubSpot (lib/hubspot.ts).
 import { ACCOUNT_SIZE_RANGES, assetClassLabel, focusLabel, rangeFor } from "@/lib/strategies";
 import { submitToHubSpot, type HubSpotFields } from "@/lib/hubspot";
+import { cleanPhone } from "@/lib/phone";
 import { touchText, readVisitor } from "@/lib/visitor";
 
 export interface LeadInput {
@@ -11,6 +12,7 @@ export interface LeadInput {
   email: string;
   firstName?: string;
   lastName?: string;
+  phone?: string;
   accountSize?: number | null;
   accountSizeRange?: string;
   exchange?: string;
@@ -35,6 +37,10 @@ export interface LeadSettings {
 
 const clip = (v: unknown, n = 200): string => (typeof v === "string" ? v.trim().slice(0, n) : "");
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+export function validEmail(value: string): boolean {
+  return EMAIL.test(clip(value, 254));
+}
 
 /** Sends a capture with everything the visitor has done here (S2, S3). */
 export async function sendLead(input: LeadInput, settings: LeadSettings): Promise<{ ok: boolean; error?: string }> {
@@ -61,6 +67,7 @@ export async function sendLead(input: LeadInput, settings: LeadSettings): Promis
     email,
     firstname: clip(input.firstName, 80),
     lastname: clip(input.lastName, 80),
+    phone: cleanPhone(clip(input.phone, 40)),
     purchasing_power: accountSize ?? undefined,
     sl_partner: clip(v.partner, 80),
     equitiesetf_algo_interest: interestClasses.some((c) => c === "Equities" || c === "ETFs") ? "true" : undefined,
@@ -76,7 +83,9 @@ export async function sendLead(input: LeadInput, settings: LeadSettings): Promis
     sl_alert_asset_classes: alertClasses.map(assetClassLabel).join(", "),
     sl_email_me_this: input.kind === "email_me_this" ? input.figures : "",
     sl_meeting_start: clip(input.meetingStart, 40),
-    sl_consent_calls: input.consentCalls ? "true" : "false",
+    // Only a form that asks the question answers it: an alert or "email me this"
+    // must not turn a yes from the booking step back into a no.
+    sl_consent_calls: input.consentCalls === undefined ? undefined : input.consentCalls ? "true" : "false",
   };
 
   const r = await submitToHubSpot(fields, {
@@ -90,4 +99,15 @@ export async function sendLead(input: LeadInput, settings: LeadSettings): Promis
     return { ok: false, error: r.detail === "network" ? "No connection. Please try again." : "We could not save that. Please try again." };
   }
   return { ok: true };
+}
+
+/**
+ * Sends a capture nothing on screen waits for (the booking step opens the
+ * scheduler at once), so a failure is tried again rather than shown.
+ */
+export async function sendLeadInBackground(input: LeadInput, settings: LeadSettings): Promise<void> {
+  for (const wait of [0, 2_000, 6_000]) {
+    if (wait) await new Promise((r) => setTimeout(r, wait));
+    if ((await sendLead(input, settings)).ok) return;
+  }
 }

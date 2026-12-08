@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { comparePageToStore, parsePageFigures } from "@core";
 import { DEFAULT_CONTENT, DEFAULT_SECTIONS, fillTokens, formatSignedCurrency, formatSignedPercent, heroCaseLine, mergeSiteContent, publicChartScreenshot } from "@core";
 import { byNewest, heroStrategy, latestStudyBest, newestOn, rangeFor, relatedStrategies, testLength, topStrategies } from "../apps/strategy-lab/src/lib/strategies";
+import { cleanPhone } from "../apps/strategy-lab/src/lib/phone";
 
 const html = `
 <div data-results="a1" data-version="v2" data-slug="nvda">
@@ -209,5 +210,23 @@ describe("redesign: formatting", () => {
     expect(formatSignedCurrency(95855)).toBe("$95,855");
     expect(formatSignedCurrency(-656, { plus: true })).toBe("−$656");
     expect(formatSignedCurrency(0, { plus: true })).toBe("$0");
+  });
+});
+
+describe("booking: the phone number (required, Daniel 8 Dec)", () => {
+  it("keeps a number as typed, tidied, in the usual formats", () => {
+    expect(cleanPhone("  (512) 555-0142 ")).toBe("(512) 555-0142");
+    expect(cleanPhone("512.555.0142")).toBe("512.555.0142");
+    expect(cleanPhone("+44 20  7946 0958")).toBe("+44 20 7946 0958");
+    expect(cleanPhone("5125550142")).toBe("5125550142");
+  });
+
+  it("sends the digits alone when the number as typed is longer than HubSpot's field takes", () => {
+    expect(cleanPhone("+1 (512) 555 - 0142 . 9")).toBe("+151255501429");
+    expect(cleanPhone("+44 (0) 20 7946 0958")).toBe("+44 (0) 20 7946 0958");
+  });
+
+  it("refuses what could not be dialled", () => {
+    for (const v of ["", "   ", "n/a", "555-0142x", "12345", "1234567890123456", "call me", "512 555 0142 ext 9"]) expect(cleanPhone(v)).toBe("");
   });
 });

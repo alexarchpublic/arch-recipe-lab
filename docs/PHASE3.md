@@ -151,6 +151,7 @@ the form can be built up.
 | Field | Holds |
 | --- | --- |
 | `email`, `firstname`, `lastname` | Contact |
+| `phone` | Phone number, required in the booking step |
 | `purchasing_power` (exists) | Account size entered, in dollars |
 | `sl_partner` | Partner ID from a partner page or `?partner=` link (`partner_name` cannot be a form field) |
 | `equitiesetf_algo_interest` (exists) | True when the visitor showed interest in stocks or ETFs |
@@ -209,6 +210,13 @@ deployable for 30 days (PRD 13, cutover safety).
   19 fields, implicit consent to process with the Marketing Information subscription, 226456374). The calls-and-texts
   consent is kept in `sl_consent_calls` only: the account's one text subscription is SMS Marketing, which is not
   what the line asks. The two workflows are still the owner's to build in HubSpot.
+- **Phone number and an instant scheduler** (8 Dec 2026, asked for by sales): the booking step requires a phone
+  number and sends it as `phone`. The scheduler opens the moment the form is valid; the capture goes to HubSpot
+  behind it and is tried again on a failure, and `booking_completed` carries the same details, so a booking is
+  never held up or lost by our own send. The owner added the Phone number field (`phone`) to the form "Strategy
+  Lab capture" the same day (20 fields). It is **not required in HubSpot, and must stay so**: HubSpot refuses a
+  submission that lacks a required field, and alerts and "email me this" send no phone. The booking step is what
+  requires it. The field takes 7 to 20 characters, so a longer number is sent as its digits alone.
 
 ## Gate 4
 
