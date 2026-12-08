@@ -3,7 +3,7 @@
 // figure they print (field, version, raw value in the markup) with the store.
 // Catches stale pages, missing or extra strategies and wrong versions.
 //
-//   STRATEGY_LAB_URL=https://archpublic.com/strategy-lab \
+//   STRATEGY_LAB_URL=https://arch-strategy-lab.vercel.app \
 //   SUPABASE_URL=https://<ref>.supabase.co SUPABASE_ANON_KEY=<publishable key> \
 //   node --experimental-strip-types scripts/parity-pages.mjs
 //

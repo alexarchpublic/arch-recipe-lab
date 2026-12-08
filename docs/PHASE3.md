@@ -139,7 +139,12 @@ Strategy Lab's Vercel project (root directory `apps/strategy-lab`):
 | `INDEX_ALL_HOSTS` | `1` turns the noindex rule off, if the proxy can neither add `X-Arch-Proxy` nor strip `X-Robots-Tag` | No |
 
 Repository variable `STRATEGY_LAB_URL` turns on the page parity workflow and
-the R8 page checks.
+the R8 page checks. It was set on 8 Dec 2026 to `https://arch-strategy-lab.vercel.app`;
+until then both workflows passed without reading a page. The Vercel address is
+used because the pages served through archpublic.com do not carry the
+`data-results` markers the parity check reads, so against
+`https://archpublic.com/strategy-lab` it fails. What archpublic.com serves on
+top of the app is therefore not compared with the store.
 
 ### The HubSpot form
 
@@ -202,8 +207,8 @@ deployable for 30 days (PRD 13, cutover safety).
   staging and the file; the store parity check is clean; all R8 checks pass.
 - **Vercel**: project `arch-strategy-lab` (team `arch-public-082f875a`, root `apps/strategy-lab`, production branch
   `main`, Node 22) created 10 Nov 2026 with the owner's OK. Production reads production, previews read staging.
-  **The address to route to: `https://arch-strategy-lab.vercel.app/strategy-lab`.** Its current production build
-  came from this branch before the noindex fix; merging the pull request replaces it with `main`. Page parity
+  **The address to route to: `https://arch-strategy-lab.vercel.app/strategy-lab`.** Its first production build
+  came from this branch before the noindex fix; merging the pull request replaced it with `main` (see **Live** below). Page parity
   clean on all 64 pages and R8 page checks pass against it.
 - **HubSpot** (10 Nov 2026, with the owner's OK, through a private app token the owner supplied): 14 `sl_` contact
   fields in the "Strategy Lab" group and the form "Strategy Lab capture" (`33d0daae-18d3-41fd-b77f-51dc3acaa22b`,

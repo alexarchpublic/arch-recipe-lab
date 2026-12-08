@@ -84,7 +84,7 @@ unchanged. Next: merge (step 4), then publish the 24.
 Steps 1 to 3 have run on staging (`vdtkboqglndanzvzrqsn`). The 24 drafts are in
 review there and have not been published. A rolled-back dry run published all
 24 as an approver: none refused, parity clean, no current version left with an
-error. To try the console on staging, invite the owner's address from the
+error. To try the console on staging, invite Alex's archpublic.com address from the
 staging dashboard (docs/STAGING.md) and open a Vercel preview of this branch.
 
 ## Decisions taken in the build

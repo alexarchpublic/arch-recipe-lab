@@ -5,8 +5,9 @@ name: Strategy Lab page parity
 # store's own parity check (06:15 UTC), and on demand. A failure emails the
 # repository's watchers, which is the alert R4 asks for.
 #
-# Needs repository variables STRATEGY_LAB_URL (e.g.
-# https://archpublic.com/strategy-lab) and the two R8 variables.
+# Needs repository variables STRATEGY_LAB_URL (https://arch-strategy-lab.vercel.app:
+# the pages served through archpublic.com lack the data-results markers this
+# reads) and the two R8 variables.
 
 on:
   deployment_status:
