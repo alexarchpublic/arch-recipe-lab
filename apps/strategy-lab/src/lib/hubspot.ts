@@ -68,6 +68,8 @@ export async function submitToHubSpot(fields: HubSpotFields, consent: HubSpotCon
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ submittedAt: Date.now(), fields: list, context, legalConsentOptions }),
+        // Lets a send that is under way finish if the visitor leaves the page.
+        keepalive: true,
       });
     } catch {
       return { ok: false, detail: "network" };
