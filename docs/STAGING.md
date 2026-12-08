@@ -1,13 +1,14 @@
 # Staging
 
 Staging is a separate Supabase project for testing ingestion and migrations
-(PRD R7). Vercel preview deployments, including every pull request and the
-`dev` branch, read it. Production deployments from `main` read production.
+(PRD R7). Vercel preview deployments, which every pull request gets, read it.
+Production deployments from `main` read production. (The `dev` branch also
+built previews until it was deleted, fully merged, on 8 Dec 2026.)
 
 | | Production | Staging |
 | --- | --- | --- |
 | Supabase project | `xsoixhltejgyuhedhbdu` | `vdtkboqglndanzvzrqsn` (arch-recipe-lab-staging, us-east-2) |
-| Deployed from | `main`, automatically | `dev` and pull requests, as Vercel previews |
+| Deployed from | `main`, automatically | pull requests, as Vercel previews |
 | Strategy data | the source of truth | a copy of production, reset on demand |
 | Images | production bucket | rows point at production's public images; new uploads go to the staging bucket |
 
@@ -16,7 +17,7 @@ Staging was created on 10 November 2026 in the Arch Public organization
 copy of production's 76 strategies and 165 screenshots whose fingerprint
 matched production's. Vercel's preview environment points at it; production
 and development keep production's values. Its admin list holds
-the owner's address only: invite that address from the staging dashboard to sign in.
+Alex's archpublic.com account only: invite that address from the staging dashboard to sign in.
 
 Two differences from production, both harmless: `update_updated_at_column()`
 was re-saved by hand in production (same behaviour), and production does not

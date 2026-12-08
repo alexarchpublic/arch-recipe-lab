@@ -202,8 +202,8 @@ deployable for 30 days (PRD 13, cutover safety).
   staging and the file; the store parity check is clean; all R8 checks pass.
 - **Vercel**: project `arch-strategy-lab` (team `arch-public-082f875a`, root `apps/strategy-lab`, production branch
   `main`, Node 22) created 10 Nov 2026 with the owner's OK. Production reads production, previews read staging.
-  **The address to route to: `https://arch-strategy-lab.vercel.app/strategy-lab`.** Its current production build
-  came from this branch before the noindex fix; merging the pull request replaces it with `main`. Page parity
+  **The address to route to: `https://arch-strategy-lab.vercel.app/strategy-lab`.** Its first production build
+  came from this branch before the noindex fix; merging the pull request replaced it with `main` (see **Live** below). Page parity
   clean on all 64 pages and R8 page checks pass against it.
 - **HubSpot** (10 Nov 2026, with the owner's OK, through a private app token the owner supplied): 14 `sl_` contact
   fields in the "Strategy Lab" group and the form "Strategy Lab capture" (`33d0daae-18d3-41fd-b77f-51dc3acaa22b`,

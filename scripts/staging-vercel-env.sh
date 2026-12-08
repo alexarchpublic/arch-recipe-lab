@@ -9,7 +9,7 @@
 #   STAGING_URL=https://<ref>.supabase.co STAGING_ANON_KEY=sb_publishable_... \
 #     scripts/staging-vercel-env.sh
 #
-# Then redeploy the dev branch (or any preview) to pick the values up.
+# Then redeploy a preview (any open pull request's) to pick the values up.
 set -euo pipefail
 
 : "${STAGING_URL:?Set STAGING_URL to the staging project URL}"
