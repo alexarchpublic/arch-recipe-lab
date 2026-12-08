@@ -35,8 +35,8 @@ Checks run on every save and again at publish:
 - **warning** is shown only: figures not read from screenshots in the console.
 
 Roles (A1): `editor` drafts and submits; `approver` also publishes;
-`marketing_editor` changes copy fields only (A10). alex@archpublic.com is the
-approver; josh@archpublic.com stays an editor.
+`marketing_editor` changes copy fields only (A10). Alex's account is the
+approver; Josh's stays an editor.
 
 ## Rollout to production
 
@@ -84,7 +84,7 @@ unchanged. Next: merge (step 4), then publish the 24.
 Steps 1 to 3 have run on staging (`vdtkboqglndanzvzrqsn`). The 24 drafts are in
 review there and have not been published. A rolled-back dry run published all
 24 as an approver: none refused, parity clean, no current version left with an
-error. To try the console on staging, invite alex@archpublic.com from the
+error. To try the console on staging, invite the owner's address from the
 staging dashboard (docs/STAGING.md) and open a Vercel preview of this branch.
 
 ## Decisions taken in the build

@@ -11,7 +11,7 @@ membership only; what each role may do arrives with the publish flow in Phase 1.
 
 On 10 November 2026, `20261110000001` and `20261110000002` were applied to
 production (`xsoixhltejgyuhedhbdu`) and checked in place. The seed listed
-alex@archpublic.com and josh@archpublic.com as editors, the two accounts
+Alex's and Josh's archpublic.com accounts as editors, the two accounts
 that could write before. The three @thearchpublic.com accounts had already
 lost write access when the domain changed in May 2026 and stay off the list.
 `20261110000003` (narrower function grants) waits for approval.
