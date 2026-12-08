@@ -16,7 +16,7 @@ Staging was created on 10 November 2026 in the Arch Public organization
 copy of production's 76 strategies and 165 screenshots whose fingerprint
 matched production's. Vercel's preview environment points at it; production
 and development keep production's values. Its admin list holds
-alex@archpublic.com: invite that address from the staging dashboard to sign in.
+the owner's address only: invite that address from the staging dashboard to sign in.
 
 Two differences from production, both harmless: `update_updated_at_column()`
 was re-saved by hand in production (same behaviour), and production does not

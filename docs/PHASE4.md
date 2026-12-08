@@ -38,8 +38,8 @@ page).
 
 1. **Gate A: done 2026-11-11 16:35 UTC** (Alex: "Publish all seven"). The
    seven case-study corrections are published in production through the
-   console's own functions under Alex's account (approved_by
-   alex@archpublic.com), in one transaction: #74 v2 +95.9%, #76 v2 +159.1%,
+   console's own functions under Alex's account (approved_by is
+   that account's address), in one transaction: #74 v2 +95.9%, #76 v2 +159.1%,
    #86 v2 +70.2%, #89 v3 +44.2%, #84 v2 +61.7%, #87 v2 +102.8%, #47 v2
    +181.5% (settings end 17 Jun 2026). Store parity clean after each publish;
    Pro checked live (#74, #47).
