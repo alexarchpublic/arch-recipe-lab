@@ -11,7 +11,7 @@
 //
 //   SUPABASE_URL=https://<ref>.supabase.co SUPABASE_ANON_KEY=<publishable key> node scripts/r8-anon-check.mjs
 //
-// With STRATEGY_LAB_URL set (e.g. https://archpublic.com/strategy-lab), it also
+// With STRATEGY_LAB_URL set (e.g. https://arch-strategy-lab.vercel.app), it also
 // reads the public Strategy Lab pages and confirms none carries a setting, a
 // source screenshot or a run-setting year (S9).
 //

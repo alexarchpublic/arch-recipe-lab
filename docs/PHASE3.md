@@ -139,7 +139,12 @@ Strategy Lab's Vercel project (root directory `apps/strategy-lab`):
 | `INDEX_ALL_HOSTS` | `1` turns the noindex rule off, if the proxy can neither add `X-Arch-Proxy` nor strip `X-Robots-Tag` | No |
 
 Repository variable `STRATEGY_LAB_URL` turns on the page parity workflow and
-the R8 page checks.
+the R8 page checks. It was set on 8 Dec 2026 to `https://arch-strategy-lab.vercel.app`;
+until then both workflows passed without reading a page. The Vercel address is
+used because the pages served through archpublic.com do not carry the
+`data-results` markers the parity check reads, so against
+`https://archpublic.com/strategy-lab` it fails. What archpublic.com serves on
+top of the app is therefore not compared with the store.
 
 ### The HubSpot form
 
